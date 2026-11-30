@@ -88,12 +88,15 @@
   color: var(--text-primary);
 }
 
-// Corner cell keeps the sticky first column through the header row.
+// Corner cell keeps the sticky first column through the header row, with
+// its corner radius matching the wrapper's inner arc (see the corner-cell
+// rules at the bottom of this file).
 .table-scroll th:first-child {
   position: sticky;
   inset-inline-start: 0;
   z-index: 3;
   background: var(--bg-secondary);
+  border-start-start-radius: 4px;
 }
 
 // Zebra rows — local mirror of the prose-table stripe (_markdown.scss,
@@ -113,13 +116,9 @@
 }
 
 // Round the four visual corner cells to match the wrapper's inner arc
-// (5px outer radius − 1px border): the scroll clip is the square padding
-// box, so without this the cell backgrounds paint over the arc. Logical
+// (5px outer radius − 1px border): the scroll clip is the padding box, so
+// the cell backgrounds would otherwise paint over the border arc. Logical
 // corner properties mirror correctly under dir=rtl.
-.table-scroll th:first-child {
-  border-start-start-radius: 4px;
-}
-
 .table-scroll th:last-child {
   border-start-end-radius: 4px;
 }
