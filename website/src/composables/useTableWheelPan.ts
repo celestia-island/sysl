@@ -62,14 +62,16 @@ export function useTableWheelPan(root: () => HTMLElement | null): void {
     // edge-chained page scroll are driven by hand here.
     e.preventDefault();
     if (room < 0.5) {
-      // Note: this inherits the global `html { scroll-behavior: smooth }`,
-      // so each edge-chain notch glides rather than jumps — damped but
-      // additive across consecutive notches, which reads fine in practice.
+      // Note: this inherits the global `html { scroll-behavior: smooth }`
+      // (see _reset.scss; that reset drops it under prefers-reduced-motion),
+      // so edge-chain notches animate rather than jump.
       window.scrollBy(0, dy); // at the horizontal edge → read on down the page
       return;
     }
-    // Clamp to the remaining room so the smooth pan lands exactly on the
-    // edge; the next wheel then sees no room and chains to the page.
+    // Pre-clamp the delta to the remaining room: the pan's landing is then
+    // the edge itself, so the next wheel sees room < 0.5 and chains. The
+    // clamp is the load-bearing half — landing precision is not intrinsic
+    // to native smooth scrolling, only its gradual approach is.
     const delta = Math.abs(step) > room ? Math.sign(step) * room : step;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     hit.scrollBy({ left: delta, top: 0, behavior: reduced ? "auto" : "smooth" });
