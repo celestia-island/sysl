@@ -21,11 +21,22 @@
   min-width: 0;
 }
 
-// --- Table scroll wrapper: sticky header row + sticky first column ---
+// --- Table scroll wrapper ---
+// No vertical scroll box of its own: tables expand to full height and
+// vertical scrolling rides the page scrollbar. The wrapper hugs the table
+// and is centered when the column has room; a table wider than the column
+// starts flush and scrolls horizontally (a plain wheel over it pans
+// sideways — see useTableWheelPan).
+// Note: `overflow-x: auto` computes `overflow-y` to `auto` too (CSS
+// Overflow §3.1), so the wrapper technically stays a two-axis scroll
+// container — inert here (height is auto, never vertically overflows),
+// and exactly why a sticky header top offset could not reach the viewport.
 .table-scroll {
-  overflow: auto;
-  max-height: 75vh;
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
   margin-bottom: var(--sp-6);
+  overflow-x: auto;
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
 }
@@ -40,10 +51,10 @@
   margin: 0;
 }
 
+// Note: the header row is intentionally NOT sticky — a sticky top offset
+// cannot reach the viewport through this horizontal scroll container, so
+// with page-scroll riding tables the header simply scrolls with its rows.
 .table-scroll th {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   font-weight: 700;
   padding: var(--sp-2) var(--sp-3);
   background: var(--bg-secondary);
@@ -57,10 +68,11 @@
   color: var(--text-secondary);
 }
 
-// Sticky first column (row labels)
+// Sticky first column (row labels) — logical property, so it pins the
+// label column at the inline-start edge in RTL locales too.
 .table-scroll td:first-child {
   position: sticky;
-  left: 0;
+  inset-inline-start: 0;
   z-index: 1;
   background: var(--bg-secondary);
   white-space: nowrap;
@@ -68,11 +80,10 @@
   color: var(--text-primary);
 }
 
-// Corner cell (first header + first column)
+// Corner cell keeps the sticky first column through the header row.
 .table-scroll th:first-child {
   position: sticky;
-  top: 0;
-  left: 0;
+  inset-inline-start: 0;
   z-index: 3;
   background: var(--bg-secondary);
 }
