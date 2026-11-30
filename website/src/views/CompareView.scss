@@ -64,10 +64,11 @@
   color: var(--text-secondary);
 }
 
-// Sticky first column (row labels)
+// Sticky first column (row labels) — logical property, so it pins the
+// label column at the inline-start edge in RTL locales too.
 .table-scroll td:first-child {
   position: sticky;
-  left: 0;
+  inset-inline-start: 0;
   z-index: 1;
   background: var(--bg-secondary);
   white-space: nowrap;
@@ -78,7 +79,7 @@
 // Corner cell keeps the sticky first column through the header row.
 .table-scroll th:first-child {
   position: sticky;
-  left: 0;
+  inset-inline-start: 0;
   z-index: 3;
   background: var(--bg-secondary);
 }
