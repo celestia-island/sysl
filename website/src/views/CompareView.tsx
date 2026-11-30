@@ -59,10 +59,10 @@ export default defineComponent({
 
     // The wrapper carries tabindex="0" so keyboard users can pan it with
     // arrow keys (WebAIM scrollable-region pattern); the styles keep the
-    // focus visible. Raw inline HTML anywhere in prose parses into a real
-    // table element and is wrapped exactly like markdown tables (a stray
-    // "</table>" end tag is escaped by marked as literal text — only an
-    // open tag reaches the DOM) — the DOM cannot end up mis-nested.
+    // focus visible. Raw inline HTML: an open <table> in prose parses into
+    // a real table element and is wrapped exactly like markdown tables; a
+    // stray "</table>" with no matching open element is dropped by the HTML
+    // parser (never becomes a node), so the DOM cannot end up mis-nested.
     function wrapTables() {
       const host = proseEl.value;
       if (!host) return;
