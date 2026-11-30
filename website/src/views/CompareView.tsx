@@ -53,10 +53,12 @@ export default defineComponent({
     // Render markdown and auto-wrap each <table> in a scroll container.
     // The wrapper carries tabindex="0" so keyboard users can pan it with
     // arrow keys (WebAIM scrollable-region pattern); the styles keep the
-    // focus visible. The regex is safe against fenced code blocks: marked
-    // escapes `<` inside code spans/blocks, so a literal "<table" can only
-    // come from real table output, and String.replace is single-pass so
-    // the inserted "<table" is never re-scanned (no double wrap).
+    // focus visible. Regex safety: marked escapes `<` inside code
+    // spans/fences, so fenced content cannot produce a literal "<table",
+    // and String.replace is single-pass so the inserted "<table" is never
+    // re-scanned (no double wrap). Known limit: raw inline HTML like
+    // "<table>" in prose passes through marked unescaped and would be
+    // wrapped unclosed — none of the 11 locales contain any.
     const html = computed(() =>
       renderMarkdown(activeLang.value.md)
         .replace(/<table/g, '<div class="table-scroll" tabindex="0"><table')

@@ -39,14 +39,11 @@
   overflow-x: auto;
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
-  // `border-radius` rounds the wrapper's own paint but the scroll clip is
-  // the padding box, so children painted over the arc. Clip the whole
-  // subtree to the rounded rect without touching the scroll mechanics.
-  clip-path: inset(0 round var(--radius));
 }
 
 // The wrapper is focusable (tabindex in CompareView.tsx) so keyboard users
-// can pan it with arrow keys — keep the focus visible.
+// can pan it with arrow keys — keep the focus visible. No clip-path here:
+// a clip at the border box would swallow this outline (it paints outside).
 .table-scroll:focus-visible {
   outline: 2px solid var(--link-color);
   outline-offset: 2px;
@@ -99,10 +96,12 @@
   background: var(--bg-secondary);
 }
 
-// Zebra rows — same token and cadence as the prose tables (_markdown.scss),
-// so the two table styles read as one family. Declared after the sticky
-// first column (striped label cells track their row) and before the hover
-// highlight, which therefore always wins.
+// Zebra rows — local mirror of the prose-table stripe (_markdown.scss,
+// which also reaches these tables through `.prose table` at equal
+// specificity; kept here so this file states the compare table's own
+// zebra contract instead of leaning on load order). Declared after the
+// sticky first column (striped label cells track their row) and before
+// the hover highlight, which therefore always wins.
 .table-scroll tbody tr:nth-child(even) td {
   background: var(--table-stripe);
 }
@@ -111,4 +110,24 @@
 // (--table-stripe) so hovering stays visible on even rows too.
 .table-scroll tbody tr:hover td {
   background: var(--bg-tertiary);
+}
+
+// Round the four visual corner cells to match the wrapper's inner arc
+// (5px outer radius − 1px border): the scroll clip is the square padding
+// box, so without this the cell backgrounds paint over the arc. Logical
+// corner properties mirror correctly under dir=rtl.
+.table-scroll th:first-child {
+  border-start-start-radius: 4px;
+}
+
+.table-scroll th:last-child {
+  border-start-end-radius: 4px;
+}
+
+.table-scroll tbody tr:last-child td:first-child {
+  border-end-start-radius: 4px;
+}
+
+.table-scroll tbody tr:last-child td:last-child {
+  border-end-end-radius: 4px;
 }
