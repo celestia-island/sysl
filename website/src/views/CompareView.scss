@@ -39,6 +39,17 @@
   overflow-x: auto;
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
+  // `border-radius` rounds the wrapper's own paint but the scroll clip is
+  // the padding box, so children painted over the arc. Clip the whole
+  // subtree to the rounded rect without touching the scroll mechanics.
+  clip-path: inset(0 round var(--radius));
+}
+
+// The wrapper is focusable (tabindex in CompareView.tsx) so keyboard users
+// can pan it with arrow keys — keep the focus visible.
+.table-scroll:focus-visible {
+  outline: 2px solid var(--link-color);
+  outline-offset: 2px;
 }
 
 .table-scroll table {
@@ -58,7 +69,7 @@
   font-weight: 700;
   padding: var(--sp-2) var(--sp-3);
   background: var(--bg-secondary);
-  border-bottom: 1px solid var(--border-strong);
+  border-bottom: 2px solid var(--table-border);
   white-space: nowrap;
 }
 
@@ -88,11 +99,16 @@
   background: var(--bg-secondary);
 }
 
-// Hover highlight
-.table-scroll tbody tr:hover td {
+// Zebra rows — same token and cadence as the prose tables (_markdown.scss),
+// so the two table styles read as one family. Declared after the sticky
+// first column (striped label cells track their row) and before the hover
+// highlight, which therefore always wins.
+.table-scroll tbody tr:nth-child(even) td {
   background: var(--table-stripe);
 }
 
-.table-scroll tbody tr:hover td:first-child {
+// Hover highlight — deliberately one step above the zebra stripe
+// (--table-stripe) so hovering stays visible on even rows too.
+.table-scroll tbody tr:hover td {
   background: var(--bg-tertiary);
 }

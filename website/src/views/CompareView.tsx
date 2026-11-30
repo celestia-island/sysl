@@ -50,10 +50,16 @@ export default defineComponent({
     // prose container, which persists across language switches).
     useTableWheelPan(() => proseEl.value);
 
-    // Render markdown and auto-wrap each <table> in a scroll container
+    // Render markdown and auto-wrap each <table> in a scroll container.
+    // The wrapper carries tabindex="0" so keyboard users can pan it with
+    // arrow keys (WebAIM scrollable-region pattern); the styles keep the
+    // focus visible. The regex is safe against fenced code blocks: marked
+    // escapes `<` inside code spans/blocks, so a literal "<table" can only
+    // come from real table output, and String.replace is single-pass so
+    // the inserted "<table" is never re-scanned (no double wrap).
     const html = computed(() =>
       renderMarkdown(activeLang.value.md)
-        .replace(/<table/g, '<div class="table-scroll"><table')
+        .replace(/<table/g, '<div class="table-scroll" tabindex="0"><table')
         .replace(/<\/table>/g, "</table></div>")
     );
 

@@ -49,7 +49,8 @@ export function useTableWheelPan(root: () => HTMLElement | null): void {
     if (!hit) return;
     const { lo, hi } = panRange(hit);
     if (lo === hi) return; // table fits — nothing to pan
-    // Pure horizontal input (trackpad swipe, shift+wheel) is native already.
+    // Horizontal-dominant input (trackpad swipe, shift+wheel) scrolls
+    // sideways natively already — never hijack it here.
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     const scale = e.deltaMode === 1 ? LINE_PX : e.deltaMode === 2 ? window.innerHeight : 1;
     const dy = e.deltaY * scale;
