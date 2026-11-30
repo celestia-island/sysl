@@ -27,6 +27,10 @@
 // and is centered when the column has room; a table wider than the column
 // starts flush and scrolls horizontally (a plain wheel over it pans
 // sideways — see useTableWheelPan).
+// Note: `overflow-x: auto` computes `overflow-y` to `auto` too (CSS
+// Overflow §3.1), so the wrapper technically stays a two-axis scroll
+// container — inert here (height is auto, never vertically overflows),
+// and exactly why a sticky header top offset could not reach the viewport.
 .table-scroll {
   width: max-content;
   max-width: 100%;
