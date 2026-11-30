@@ -1,5 +1,6 @@
 // Root app shell (converted from App.vue → TSX + App.scss).
-import { defineComponent, Transition } from "vue";
+import { defineComponent, h, Transition } from "vue";
+import type { Component as VueComponent } from "vue";
 import { RouterView } from "vue-router";
 import AppHeader from "@/components/AppHeader";
 import AppFooter from "@/components/AppFooter";
@@ -18,9 +19,9 @@ export default defineComponent({
         <AppHeader class="no-print" />
         <main id="main-content">
           <RouterView v-slots={{
-            default: ({ Component }: { Component: unknown }) => (
+            default: ({ Component }: { Component: VueComponent | null }) => (
               <Transition name="fade" mode="out-in">
-                <component is={Component} />
+                {Component ? h(Component) : null}
               </Transition>
             ),
           }} />

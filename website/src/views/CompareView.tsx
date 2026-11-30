@@ -4,6 +4,7 @@ import { defineComponent } from "vue";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { renderMarkdown } from "@/composables/useMarkdown";
 import { useLangStore } from "@/composables/useLangStore";
+import { useTableWheelPan } from "@/composables/useTableWheelPan";
 
 import en from "../../../COMPARISON.md?raw";
 import zhs from "../../../i18n/zhs/COMPARISON.md?raw";
@@ -44,6 +45,10 @@ export default defineComponent({
   setup() {
     const active = ref(useLangStore().state.code);
     const activeLang = computed(() => langs.find((l) => l.code === active.value)!);
+    const proseEl = ref<HTMLElement | null>(null);
+    // Wheel over an overflowing table pans it sideways (delegated on the
+    // prose container, which persists across language switches).
+    useTableWheelPan(() => proseEl.value);
 
     // Render markdown and auto-wrap each <table> in a scroll container
     const html = computed(() =>
@@ -59,6 +64,9 @@ export default defineComponent({
         </div>
         <div class="compare-center">
           <div
+            ref={(el) => {
+              proseEl.value = el as HTMLElement | null;
+            }}
             class="prose compare-prose"
             role="article"
             dir={activeLang.value.rtl ? "rtl" : "ltr"}
