@@ -77,6 +77,10 @@ export default defineComponent({
 
     // The content reaches the DOM via innerHTML, so the wrapping has to
     // run after each patch that carries it — including the first mount.
+    // nextTick here is load-bearing, not cosmetic: a pre-flush callback
+    // would run before the patch exists (proseEl still null on the first
+    // mount) and every wrap it made would be discarded by the wholesale
+    // innerHTML rewrite — mutation-verified (removing it breaks all wraps).
     watch(html, () => nextTick(wrapTables), { immediate: true });
 
     return () => (
