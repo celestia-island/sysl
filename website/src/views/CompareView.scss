@@ -1,6 +1,7 @@
 // Comparison view styles (moved from CompareView.vue SFC styles; the former
 // scoped :deep(.table-scroll …) selectors became plain descendants — the
-// .table-scroll wrapper is generated inside this view's own v-html output).
+// .table-scroll wrappers are created inside this view's own markdown
+// output, wrapped at the DOM level after each render).
 .compare-topbar {
   max-width: 1080px;
   margin: 0 auto;
@@ -42,8 +43,10 @@
 }
 
 // The wrapper is focusable (tabindex in CompareView.tsx) so keyboard users
-// can pan it with arrow keys — keep the focus visible. No clip-path here:
-// a clip at the border box would swallow this outline (it paints outside).
+// can pan it with arrow keys. The ring paints OUTSIDE the border box
+// (outline + offset) — keep this element free of clipping: an earlier
+// attempt clipped it to the rounded corners, which swallowed the ring
+// entirely while every computed-style probe still reported it.
 .table-scroll:focus-visible {
   outline: 2px solid var(--link-color);
   outline-offset: 2px;
@@ -110,14 +113,17 @@
 }
 
 // Hover highlight — deliberately one step above the zebra stripe
-// (--table-stripe) so hovering stays visible on even rows too.
+// (--table-stripe) so hovering stays visible on even rows too. It replaces
+// (rather than layers) the underlying background, including the sticky
+// label column's --bg-secondary — same as the pre-#30 two-rule form.
 .table-scroll tbody tr:hover td {
   background: var(--bg-tertiary);
 }
 
 // Round the four visual corner cells to match the wrapper's inner arc
-// (5px outer radius − 1px border): the scroll clip is the padding box, so
-// the cell backgrounds would otherwise paint over the border arc. Logical
+// (5px outer radius − 1px border). The wrapper's own border paints the arc
+// correctly — but border-radius does not round child backgrounds, so the
+// corner cells would otherwise paint square corners over it. Logical
 // corner properties mirror correctly under dir=rtl.
 .table-scroll th:last-child {
   border-start-end-radius: 4px;

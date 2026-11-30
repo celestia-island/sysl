@@ -1,5 +1,5 @@
 // Comparison view (converted from CompareView.vue → TSX + CompareView.scss).
-import { computed, ref } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { defineComponent } from "vue";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { renderMarkdown } from "@/composables/useMarkdown";
@@ -50,21 +50,39 @@ export default defineComponent({
     // prose container, which persists across language switches).
     useTableWheelPan(() => proseEl.value);
 
-    // Render markdown and auto-wrap each <table> in a scroll container.
+    // Render markdown; each real <table> is then wrapped in a scroll
+    // container at the DOM level (wrapTables below). String-level wrapping
+    // cannot distinguish tables from raw inline HTML — a bare "<table>" in
+    // prose passes through marked unescaped and the regex emitted
+    // unbalanced markup for it — while DOM wrapping is always balanced.
+    const html = computed(() => renderMarkdown(activeLang.value.md));
+
     // The wrapper carries tabindex="0" so keyboard users can pan it with
     // arrow keys (WebAIM scrollable-region pattern); the styles keep the
-    // focus visible. Regex safety: marked escapes `<` inside code
-    // spans/fences, so fenced content cannot produce a literal "<table",
-    // and String.replace is single-pass so the inserted "<table" is never
-    // re-scanned (no double wrap). Known limit: raw inline HTML like
-    // "<table>" anywhere in prose (headings included) passes through marked
-    // unescaped and would be wrapped unclosed — none of the 11 locales
-    // contain any.
-    const html = computed(() =>
-      renderMarkdown(activeLang.value.md)
-        .replace(/<table/g, '<div class="table-scroll" tabindex="0"><table')
-        .replace(/<\/table>/g, "</table></div>")
-    );
+    // focus visible. Raw inline HTML: an open <table> in prose parses into
+    // a real table element and is wrapped exactly like markdown tables; a
+    // stray "</table>" with no matching open element is dropped by the HTML
+    // parser (never becomes a node), so the DOM cannot end up mis-nested.
+    function wrapTables() {
+      const host = proseEl.value;
+      if (!host) return;
+      host.querySelectorAll("table").forEach((table) => {
+        if (table.closest(".table-scroll")) return;
+        const wrap = document.createElement("div");
+        wrap.className = "table-scroll";
+        wrap.tabIndex = 0;
+        table.replaceWith(wrap);
+        wrap.appendChild(table);
+      });
+    }
+
+    // The content reaches the DOM via innerHTML, so the wrapping has to
+    // run after each patch that carries it — including the first mount.
+    // nextTick here is load-bearing, not cosmetic: a pre-flush callback
+    // would run before the patch exists (proseEl still null on the first
+    // mount) and every wrap it made would be discarded by the wholesale
+    // innerHTML rewrite — mutation-verified (removing it breaks all wraps).
+    watch(html, () => nextTick(wrapTables), { immediate: true });
 
     return () => (
       <>
