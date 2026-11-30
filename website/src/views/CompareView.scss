@@ -41,6 +41,14 @@
   border-radius: var(--radius);
 }
 
+// The wrapper is focusable (tabindex in CompareView.tsx) so keyboard users
+// can pan it with arrow keys — keep the focus visible. No clip-path here:
+// a clip at the border box would swallow this outline (it paints outside).
+.table-scroll:focus-visible {
+  outline: 2px solid var(--link-color);
+  outline-offset: 2px;
+}
+
 .table-scroll table {
   display: table;
   width: max-content;
@@ -58,7 +66,7 @@
   font-weight: 700;
   padding: var(--sp-2) var(--sp-3);
   background: var(--bg-secondary);
-  border-bottom: 1px solid var(--border-strong);
+  border-bottom: 2px solid var(--table-border);
   white-space: nowrap;
 }
 
@@ -80,19 +88,45 @@
   color: var(--text-primary);
 }
 
-// Corner cell keeps the sticky first column through the header row.
+// Corner cell keeps the sticky first column through the header row, with
+// its corner radius matching the wrapper's inner arc (see the corner-cell
+// rules at the bottom of this file).
 .table-scroll th:first-child {
   position: sticky;
   inset-inline-start: 0;
   z-index: 3;
   background: var(--bg-secondary);
+  border-start-start-radius: 4px;
 }
 
-// Hover highlight
-.table-scroll tbody tr:hover td {
+// Zebra rows — local mirror of the prose-table stripe (_markdown.scss,
+// which also reaches these tables through `.prose table` at equal
+// specificity; kept here so this file states the compare table's own
+// zebra contract instead of leaning on load order). Declared after the
+// sticky first column (striped label cells track their row) and before
+// the hover highlight, which therefore always wins.
+.table-scroll tbody tr:nth-child(even) td {
   background: var(--table-stripe);
 }
 
-.table-scroll tbody tr:hover td:first-child {
+// Hover highlight — deliberately one step above the zebra stripe
+// (--table-stripe) so hovering stays visible on even rows too.
+.table-scroll tbody tr:hover td {
   background: var(--bg-tertiary);
+}
+
+// Round the four visual corner cells to match the wrapper's inner arc
+// (5px outer radius − 1px border): the scroll clip is the padding box, so
+// the cell backgrounds would otherwise paint over the border arc. Logical
+// corner properties mirror correctly under dir=rtl.
+.table-scroll th:last-child {
+  border-start-end-radius: 4px;
+}
+
+.table-scroll tbody tr:last-child td:first-child {
+  border-end-start-radius: 4px;
+}
+
+.table-scroll tbody tr:last-child td:last-child {
+  border-end-end-radius: 4px;
 }
