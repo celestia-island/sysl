@@ -6,7 +6,7 @@
 
 ---
 
-## Qu'est-ce que la SySL ?
+## Présentation de la SySL
 
 La SySL est une nouvelle catégorie de licence logicielle. Elle traite un problème qu'aucune licence traditionnelle ne couvre : **que se passe-t-il lorsque le code n'est pas écrit par un humain ?**
 
@@ -24,7 +24,7 @@ La SySL comble ce vide. Elle fonctionne à la fois comme une licence de droit d'
 2. **Sécurité juridique** : la licence fonctionne quel que soit le statut du droit d'auteur.
 3. **Reconnaissance des risques** : le code généré par IA présente des modes de défaillance uniques.
 
-## Pourquoi est-ce important ?
+## Une réalité, pas une hypothèse
 
 Ce n'est pas une hypothèse. Les logiciels générés par IA sont là. Le cadre juridique doit rattraper son retard.
 

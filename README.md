@@ -6,7 +6,7 @@
 
 ---
 
-## What is SySL?
+## What SySL is
 
 SySL is a new category of software license. It addresses a problem no traditional license handles: **what happens when the code isn't written by a human?**
 
@@ -24,7 +24,7 @@ SySL fills this vacuum. It operates as both a copyright license (if copyright ex
 2. **Legal Certainty**: the license works regardless of copyright status.
 3. **Risk Acknowledgment**: AI-generated code has unique failure modes.
 
-## Why does this matter?
+## AI-generated software is already here
 
 In 2026, AI models routinely generate entire codebases. Real-world projects now exist where AI generates 100% of the source code—entire applications, libraries, and systems, built by individuals directing AI models rather than writing code by hand.
 

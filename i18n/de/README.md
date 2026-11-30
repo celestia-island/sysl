@@ -6,7 +6,7 @@
 
 ---
 
-## Was ist SySL?
+## Über SySL
 
 SySL ist eine neue Kategorie von Softwarelizenzen. Sie löst ein Problem, das keine traditionelle Lizenz behandelt: **Was passiert, wenn der Code nicht von einem Menschen geschrieben wurde?**
 
@@ -24,7 +24,7 @@ SySL füllt dieses Vakuum. Sie fungiert sowohl als urheberrechtliche Lizenz (wen
 2. **Rechtssicherheit**: Die Lizenz funktioniert unabhängig vom Urheberrechtsstatus.
 3. **Risikoanerkennung**: KI-generierter Code weist besondere Versagensmodi auf.
 
-## Warum ist das von Bedeutung?
+## KI-generierte Software ist Realität
 
 Im Jahr 2026 generieren KI-Modelle routinemäßig gesamte Codebasen. Es gibt bereits reale Projekte, bei denen KI 100 % des Quellcodes generiert—komplette Anwendungen, Bibliotheken und Systeme, die von Personen erstellt werden, die KI-Modelle steuern, anstatt Code von Hand zu schreiben.
 
