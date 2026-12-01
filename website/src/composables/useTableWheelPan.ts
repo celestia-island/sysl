@@ -45,7 +45,7 @@ export function useTableWheelPan(root: () => HTMLElement | null): void {
     if (e.ctrlKey || e.defaultPrevented) return; // pinch-zoom / already consumed
     const hit =
       e.target instanceof Element
-        ? e.target.closest<HTMLElement>(".hk-md-table-wrap")
+        ? e.target.closest<HTMLElement>(".hk-md-table-scroll")
         : null;
     if (!hit) return;
     const { lo, hi } = panRange(hit);

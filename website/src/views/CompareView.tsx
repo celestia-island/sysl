@@ -45,6 +45,11 @@ export default defineComponent({
   setup() {
     const active = ref(useLangStore().state.code);
     const activeLang = computed(() => langs.find((l) => l.code === active.value)!);
+    const proseEl = ref<HTMLElement | null>(null);
+    // Wheel over an overflowing table pans it sideways (delegated on the
+    // prose container, which persists across language switches; the pan
+    // targets the upstream renderer's .hk-md-table-wrap containers).
+    useTableWheelPan(() => proseEl.value);
 
     return () => (
       <>
@@ -53,6 +58,9 @@ export default defineComponent({
         </div>
         <div class="compare-center">
           <div
+            ref={(el) => {
+              proseEl.value = el as HTMLElement | null;
+            }}
             class="compare-prose"
             role="article"
             dir={activeLang.value.rtl ? "rtl" : "ltr"}
