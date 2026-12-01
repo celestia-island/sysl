@@ -18,9 +18,9 @@
 // and chains; under prefers-reduced-motion the global reset turns `auto`
 // into an instant jump.
 //
-// Listeners are delegated onto one persistent root element (the prose
-// container), so language switches that rebuild the table DOM need no
-// rebinding.
+// Listeners are delegated onto one persistent root element (the view's
+// markdown container — `compare-prose`), so language switches that rebuild
+// the table DOM need no rebinding.
 import { onMounted, onUnmounted } from "vue";
 
 /** Pixels per wheel "line" (deltaMode 1, e.g. Firefox notched wheels). */

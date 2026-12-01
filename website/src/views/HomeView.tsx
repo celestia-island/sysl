@@ -101,7 +101,7 @@ export default defineComponent({
         <div class="license-meta no-print">
           <span class="license-meta__version">Version 1.0</span>
           <div class="license-meta__actions">
-            <HkIconButton size={28} variant="ghost" aria-label={copied.value ? t('copied') : t('copy')} onClick={copyText}>
+            <HkIconButton size={28} variant="ghost" aria-label={copied.value ? t('copied') : t('copy')} {...{ title: copied.value ? t('copied') : t('copy') }} onClick={copyText}>
               {copied.value ? (
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="20 6 9 17 4 12"/>
@@ -114,7 +114,7 @@ export default defineComponent({
               )}
             </HkIconButton>
 
-            <HkIconButton size={28} variant="ghost" aria-label={t('print')} onClick={printText}>
+            <HkIconButton size={28} variant="ghost" aria-label={t('print')} {...{ title: t('print') }} onClick={printText}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="6 9 6 2 18 2 18 9"/>
                 <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>

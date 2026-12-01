@@ -45,7 +45,7 @@
   justify-content: center;
 }
 
-.license-text {
+.license-doc {
   max-width: var(--content-max);
   width: 100%;
   font-size: var(--text-sm);
@@ -78,7 +78,7 @@
 
 // --- Responsive ---
 @media (max-width: 768px) {
-  .license-text {
+  .license-doc {
     font-size: 0.8rem;
     line-height: 1.7;
   }
@@ -106,7 +106,7 @@
     display: block;
   }
 
-  .license-text {
+  .license-doc {
     font-family: serif;
     font-size: 11pt;
     line-height: 1.6;
