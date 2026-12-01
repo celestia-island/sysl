@@ -44,7 +44,6 @@
   border-radius: var(--radius);
 }
 
-// The wrapper is focusable (tabindex in CompareView.tsx) so keyboard users
 // Keyboard panning of the table wrappers is an upstream gap today: the
 // hikari scroll container is not focusable, so arrow-key panning has no
 // tab stop (a #30 behavior this hikari-adoption wave dropped — disclosed
@@ -101,10 +100,9 @@
   border-start-start-radius: 4px;
 }
 
-// Zebra rows — local mirror of the prose-table stripe (_markdown.scss,
-// which also reaches these tables through `.prose table` at equal
-// specificity; kept here so this file states the compare table's own
-// zebra contract instead of leaning on load order). Declared after the
+// Zebra rows — the ONLY stripe carrier for these tables now (the view
+// container dropped the .prose class, so the prose-table stripe rule no
+// longer reaches here). Declared after the
 // sticky first column (striped label cells track their row) and before
 // the hover highlight, which therefore always wins.
 .hk-md-table-scroll tbody tr:nth-child(even) td {

@@ -65,7 +65,12 @@ export function useTableWheelPan(root: () => HTMLElement | null): void {
     // default action would never reach the page, so both the pan and the
     // edge-chained page scroll are driven by hand here.
     e.preventDefault();
-    if (room < 0.5) {
+    // 1.5px, not 0.5px: fractional layout widths leave scrollLeft a
+    // fraction of a pixel from the true edge, and a notch landing inside
+    // that band must count as "at the edge" — otherwise it gets
+    // preventDefaulted with a sub-pixel pan that clamps to zero and the
+    // wheel dead-ends (measured live on the RTL forward edge).
+    if (room < 1.5) {
       // Note: this inherits the global `html { scroll-behavior: smooth }`
       // (see _reset.scss; that reset drops it under prefers-reduced-motion),
       // so edge-chain notches animate rather than jump.
