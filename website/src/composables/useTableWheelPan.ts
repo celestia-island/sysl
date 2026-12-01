@@ -1,10 +1,10 @@
 // Horizontal wheel panning for the compare page tables.
 //
 // The compare page renders markdown through the upstream HkMarkdownRenderer,
-// which wraps every wide table in its own `.hk-md-table-wrap` scroll
-// container. Vertical scrolling rides the page scrollbar; only tables wider
-// than the column scroll horizontally, and this composable adds the plain
-// wheel as a pan input on those wrappers. This composable adds the missing muscle:
+// which wraps every table in `.hk-md-table-wrap` and gives that wrapper an
+// inner `.hk-md-table-scroll` layer that actually scrolls. Vertical scrolling
+// rides the page scrollbar; only tables wider than the column scroll
+// horizontally, and this composable adds the plain wheel as a pan input:
 // a plain vertical wheel over an overflowing wrapper pans it sideways —
 // smoothly, RTL-aware. At either horizontal edge the wheel is chained to
 // the page explicitly (preventDefault + scrollBy): Chrome ≥121 latches

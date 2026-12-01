@@ -48,7 +48,7 @@ export default defineComponent({
     const proseEl = ref<HTMLElement | null>(null);
     // Wheel over an overflowing table pans it sideways (delegated on the
     // prose container, which persists across language switches; the pan
-    // targets the upstream renderer's .hk-md-table-wrap containers).
+    // targets the upstream renderer's .hk-md-table-scroll layers).
     useTableWheelPan(() => proseEl.value);
 
     return () => (
