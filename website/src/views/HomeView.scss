@@ -54,13 +54,23 @@
 }
 
 // Print-document typography scoped over the upstream markdown renderer's
-// output: serif body (the document font), centered document title, and
-// section rules rendered as light separators.
+// output: serif body (the document font), a centered masthead, and section
+// rules rendered as light separators.
+//
+// The masthead is every block BEFORE the first horizontal rule (title,
+// version line, copyright, grant sentence). Centering it is presentation,
+// so it is done here rather than in the sources: LICENSE.txt grants
+// reproduction of the document "unmodified", and all 11 locales would have
+// to carry inline HTML to express it otherwise. `:has(~ hr:first-of-type)`
+// selects exactly those preceding siblings; `hr:first-of-type` inside
+// `:has()` still resolves against the shared parent.
 .license-doc {
   .hk-markdown {
     font-family: var(--font-serif);
 
-    h3:first-of-type {
+    // hikari renders into an inner .hk-markdown-body; match either host so
+    // a future renderer restructure cannot silently un-center the masthead.
+    :is(.hk-markdown-body, .hk-markdown) > :has(~ hr:first-of-type) {
       text-align: center;
     }
 
