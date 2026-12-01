@@ -46,9 +46,10 @@ export default defineComponent({
     const active = ref(useLangStore().state.code);
     const activeLang = computed(() => langs.find((l) => l.code === active.value)!);
     const proseEl = ref<HTMLElement | null>(null);
-    // Wheel over an overflowing table pans it sideways (delegated on the
-    // prose container, which persists across language switches; the pan
-    // targets the upstream renderer's .hk-md-table-scroll layers).
+    // Wheel over an overflowing table pans it sideways (delegated on this
+    // view's compare-prose container, which persists across language
+    // switches; the pan targets the upstream renderer's .hk-md-table-scroll
+    // layers).
     useTableWheelPan(() => proseEl.value);
 
     return () => (
