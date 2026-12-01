@@ -79,6 +79,32 @@
       border-top: 1px solid var(--border-strong);
       margin: var(--sp-6) auto;
     }
+
+    // First-line indent of two characters, the Chinese-document convention
+    // this license is set in. `text-indent` applies to block containers, so
+    // it is scoped to body paragraphs and list items only — headings, table
+    // cells and the centered masthead must not inherit it. `2em` follows the
+    // element's own font size, so it stays two characters at any scale.
+    :is(.hk-markdown-body, .hk-markdown) > p {
+      text-indent: 2em;
+    }
+
+    // Not inside the masthead (it is centered): those paragraphs keep no
+    // indent so the centered block stays optically centered. The reset
+    // carries the extra `p` element step, so it outranks the `> p` rule on
+    // specificity (0,4,1 vs 0,3,1) and does not depend on source order.
+    :is(.hk-markdown-body, .hk-markdown) > :has(~ hr:first-of-type) {
+      text-indent: 0;
+    }
+
+    // Belt-and-braces: the `> p` scope above already cannot reach a list
+    // item's paragraph (the renderer emits `<li><p>`), and list items are
+    // offset by their marker anyway. Kept explicit so a future broadening
+    // of the paragraph rule cannot silently indent them.
+    li,
+    li > p {
+      text-indent: 0;
+    }
   }
 }
 
