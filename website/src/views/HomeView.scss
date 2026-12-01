@@ -90,13 +90,17 @@
     }
 
     // Not inside the masthead (it is centered): those paragraphs keep no
-    // indent so the centered block stays optically centered.
+    // indent so the centered block stays optically centered. This must stay
+    // AFTER the `> p` rule above — the two have equal specificity, so the
+    // reset wins on source order alone.
     :is(.hk-markdown-body, .hk-markdown) > :has(~ hr:first-of-type) {
       text-indent: 0;
     }
 
-    // List items are already offset by their marker; indenting them again
-    // pushes the text away from the marker and breaks the column.
+    // Belt-and-braces: the `> p` scope above already cannot reach a list
+    // item's paragraph (the renderer emits `<li><p>`), and list items are
+    // offset by their marker anyway. Kept explicit so a future broadening
+    // of the paragraph rule cannot silently indent them.
     li,
     li > p {
       text-indent: 0;
