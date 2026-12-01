@@ -46,9 +46,10 @@
 
 // The wrapper is focusable (tabindex in CompareView.tsx) so keyboard users
 // Keyboard panning of the table wrappers is an upstream gap today: the
-// hikaria scroll container is not focusable, so arrow-key panning has no
-// tab stop. Recorded in the PR body — do not re-add a tabindex here
-// without checking the hikaria overlay-scrollbar contract.
+// hikari scroll container is not focusable, so arrow-key panning has no
+// tab stop (a #30 behavior this hikari-adoption wave dropped — disclosed
+// in the PR body). Do not re-add a tabindex here without checking the
+// hikari overlay-scrollbar contract.
 
 .hk-md-table-scroll table {
   display: table;
