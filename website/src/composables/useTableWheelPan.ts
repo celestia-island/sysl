@@ -78,7 +78,7 @@ export function useTableWheelPan(root: () => HTMLElement | null): void {
       return;
     }
     // Pre-clamp the delta to the remaining room: the pan's landing is then
-    // the edge itself, so the next wheel sees room < 0.5 and chains. The
+    // the edge itself, so the next wheel sees room < 1.5 and chains. The
     // clamp is the load-bearing half — landing precision is not intrinsic
     // to native smooth scrolling, only its gradual approach is.
     const delta = Math.abs(step) > room ? Math.sign(step) * room : step;
