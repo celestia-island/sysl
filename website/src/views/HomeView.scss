@@ -90,9 +90,9 @@
     }
 
     // Not inside the masthead (it is centered): those paragraphs keep no
-    // indent so the centered block stays optically centered. This must stay
-    // AFTER the `> p` rule above — the two have equal specificity, so the
-    // reset wins on source order alone.
+    // indent so the centered block stays optically centered. The reset
+    // carries the extra `p` element step, so it outranks the `> p` rule on
+    // specificity (0,4,1 vs 0,3,1) and does not depend on source order.
     :is(.hk-markdown-body, .hk-markdown) > :has(~ hr:first-of-type) {
       text-indent: 0;
     }
