@@ -1,6 +1,11 @@
+// The hikari stylesheet aggregate comes FIRST so app-local rules (tokens,
+// reset, views) win the cascade over hikari's foundation. Its selection
+// policy denies text selection globally; the markdown containers re-enable
+// it via HkMarkdownRenderer's own user-select(text) and .hk-selectable.
+@use "@celestia-island/hikari/styles/index.scss" as hikari-styles;
 @use "reset";
 @use "tokens";
-@use "markdown";
+@use "hikari-overrides";
 
 // --- Page layout ---
 

@@ -1,0 +1,40 @@
+// hikari channel mapping — sysl's two-theme system (the data-theme
+// attribute driven by useTheme) feeds hikari's `--color-*` channels, which
+// every @celestia-island/hikari component consumes. Values are RGB
+// triplets (space-separated, no `#`): hikari derives transparency ladders
+// via `rgb(var(--color-x) / N%)`, so hex values would break them.
+//
+// Deliberately WITHOUT hikari's theme runtime (initTheme/HkThemeToggle):
+// sysl keeps its own lightweight light/dark toggle and print-first look —
+// the channels are the only integration surface. Unmapped channels
+// (success/warning/info accents) fall back to hikari's stock values.
+
+:root {
+  --color-background: 26 26 26;        // --bg-primary #1a1a1a
+  --color-surface: 35 35 35;           // --bg-secondary #232323
+  --color-text: 224 224 224;           // --text-primary #e0e0e0
+  --color-text-secondary: 176 176 176; // --text-secondary #b0b0b0
+  --color-text-tertiary: 120 120 120;  // --text-tertiary #787878
+  --color-muted: 120 120 120;
+  --color-border: 58 58 58;            // --border-color #3a3a3a
+  --color-focused-border: 80 80 80;    // --border-strong #505050
+  --color-primary: 160 180 216;        // --link-color #a0b4d8
+  --color-secondary: 192 208 240;      // --link-hover #c0d0f0
+  --color-selected-bg: 160 180 216;    // --selection-bg base channels
+  --color-selected-text: 224 224 224;
+}
+
+[data-theme="light"] {
+  --color-background: 253 253 251;     // --bg-primary #fdfdfb
+  --color-surface: 255 255 255;        // --bg-secondary #ffffff
+  --color-text: 26 26 26;              // --text-primary #1a1a1a
+  --color-text-secondary: 68 68 68;    // --text-secondary #444444
+  --color-text-tertiary: 119 119 119;  // --text-tertiary #777777
+  --color-muted: 119 119 119;
+  --color-border: 204 204 204;         // --border-color #cccccc
+  --color-focused-border: 153 153 153; // --border-strong #999999
+  --color-primary: 58 74 122;          // --link-color #3a4a7a
+  --color-secondary: 42 58 106;        // --link-hover #2a3a6a
+  --color-selected-bg: 58 74 122;
+  --color-selected-text: 253 253 251;
+}
