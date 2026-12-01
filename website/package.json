@@ -10,9 +10,10 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "marked": "^18",
     "vue": "^3",
-    "vue-router": "^5"
+    "vue-router": "^5",
+    "@celestia-island/hikari": "^0.55",
+    "three": "^0.185"
   },
   "devDependencies": {
     "@types/node": "^*",
@@ -21,6 +22,7 @@
     "sass": "^*",
     "typescript": "^*",
     "vite": "^*",
-    "vue-tsc": "^*"
+    "vue-tsc": "^*",
+    "@types/three": "^0.185"
   }
 }

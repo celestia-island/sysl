@@ -1,7 +1,13 @@
-// License home view (converted from HomeView.vue → TSX + HomeView.scss).
-import { computed, onMounted, onUnmounted, ref } from "vue";
+// License home view — the license document renders through the upstream
+// markdown renderer (HkMarkdownRenderer) with hikari icon buttons for the
+// copy/print actions. The print-first typography (serif document, centered
+// title, document rules) is kept via .license-doc scoping in HomeView.scss.
+// The language switcher is the shared component (also used by FAQ/Compare).
+import { computed, onUnmounted, ref } from "vue";
 import { defineComponent } from "vue";
+import { HkIconButton, HkMarkdownRenderer } from "@celestia-island/hikari";
 import { useLangStore, useUI } from "@/composables/useLangStore";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 import enText from "../../../LICENSE.txt?raw";
 import zhsText from "../../../i18n/zhs/LICENSE.txt?raw";
@@ -37,20 +43,6 @@ const languages: LangEntry[] = [
   { code: "ar", label: "العربية", text: arText, rtl: true },
 ];
 
-interface RenderLine {
-  text: string;
-  type: "normal" | "rule" | "center" | "blank";
-}
-
-interface RenderBlock {
-  /** Lines belonging to this block */
-  lines: RenderLine[];
-  /** Block type: "rule", "center", "blank", or "para" (consecutive normal lines) */
-  kind: "rule" | "center" | "blank" | "para";
-  /** Text with \n between lines (for para blocks) */
-  text?: string;
-}
-
 export default defineComponent({
   name: "HomeView",
   setup() {
@@ -59,23 +51,17 @@ export default defineComponent({
 
     const activeCode = ref(langStore.state.code);
     const activeLang = computed(() => languages.find((l) => l.code === activeCode.value)!);
-    const showDropdown = ref(false);
-    const switcherRef = ref<HTMLElement | null>(null);
-    const triggerRef = ref<HTMLButtonElement | null>(null);
     const copied = ref(false);
+    let copiedTimer = 0;
 
     function selectLang(code: string) {
       activeCode.value = code;
       langStore.setLang(code);
-      showDropdown.value = false;
-      triggerRef.value?.focus();
     }
 
     async function copyText() {
       try {
         await navigator.clipboard.writeText(activeLang.value.text);
-        copied.value = true;
-        setTimeout(() => (copied.value = false), 2000);
       } catch {
         // Fallback for older browsers
         const ta = document.createElement("textarea");
@@ -86,109 +72,36 @@ export default defineComponent({
         ta.select();
         document.execCommand("copy");
         document.body.removeChild(ta);
-        copied.value = true;
-        setTimeout(() => (copied.value = false), 2000);
       }
+      copied.value = true;
+      if (copiedTimer) clearTimeout(copiedTimer);
+      copiedTimer = window.setTimeout(() => (copied.value = false), 2000);
     }
 
     function printText() {
       window.print();
     }
 
-    function onDocClick(e: MouseEvent) {
-      if (switcherRef.value && !switcherRef.value.contains(e.target as Node)) {
-        showDropdown.value = false;
-      }
-    }
-
-    function onKeydown(e: KeyboardEvent) {
-      if (e.key === "Escape" && showDropdown.value) {
-        showDropdown.value = false;
-        triggerRef.value?.focus();
-      }
-    }
-
-    onMounted(() => {
-      document.addEventListener("click", onDocClick);
-      document.addEventListener("keydown", onKeydown);
-    });
     onUnmounted(() => {
-      document.removeEventListener("click", onDocClick);
-      document.removeEventListener("keydown", onKeydown);
+      if (copiedTimer) clearTimeout(copiedTimer);
     });
 
-    const renderBlocks = computed<RenderBlock[]>(() => {
-      const raw = activeLang.value.text.split("\n");
-
-      // Find first section-rule to treat everything before it as preamble (centered)
-      const firstRuleIdx = raw.findIndex((l) => {
-        const t = l.trim();
-        return t.length >= 10 && /^[-=─━]+$/.test(t);
-      });
-
-      const lines = raw.map((line, idx): RenderLine => {
-        if (line.length === 0) return { text: "", type: "blank" as const };
-        const t = line.trim();
-        if (t.length >= 10 && /^[-=─━]+$/.test(t)) return { text: t, type: "rule" as const };
-        const lead = line.match(/^(\s*)/)?.[1].length ?? 0;
-        if (lead >= 15) return { text: t, type: "center" as const };
-        // Everything before the first rule (copyright/permission lines) is centered
-        if (firstRuleIdx >= 0 && idx <= firstRuleIdx) return { text: t, type: "center" as const };
-        return { text: line, type: "normal" as const };
-      });
-
-      const blocks: RenderBlock[] = [];
-      let i = 0;
-      while (i < lines.length) {
-        const line = lines[i];
-
-        if (line.type === "blank") {
-          blocks.push({ lines: [line], kind: "blank" });
-          i++;
-          continue;
-        }
-        if (line.type === "rule") {
-          blocks.push({ lines: [line], kind: "rule" });
-          i++;
-          continue;
-        }
-        if (line.type === "center") {
-          // Collect consecutive centered lines
-          const group: RenderLine[] = [];
-          while (i < lines.length && lines[i].type === "center") {
-            group.push(lines[i]);
-            i++;
-          }
-          blocks.push({ lines: group, kind: "center" });
-          continue;
-        }
-        // normal: collect consecutive normal lines into one paragraph
-        const group: RenderLine[] = [];
-        while (i < lines.length && lines[i].type === "normal") {
-          group.push(lines[i]);
-          i++;
-        }
-        blocks.push({
-          lines: group,
-          kind: "para",
-          text: group.map((l) => l.text).join("\n"),
-        });
-      }
-
-      return blocks;
-    });
+    // Print-style indentation in the license sources is layout, not
+    // markdown: 4+ leading spaces would parse as code blocks. Strip it so
+    // every line renders as headings / rules / prose.
+    const licenseText = computed(() =>
+      activeLang.value.text
+        .split("\n")
+        .map((line) => line.replace(/^\s+/, ""))
+        .join("\n")
+    );
 
     return () => (
       <div class="license-page">
         <div class="license-meta no-print">
           <span class="license-meta__version">Version 1.0</span>
           <div class="license-meta__actions">
-            <button
-              class="meta-btn"
-              onClick={copyText}
-              aria-label={copied.value ? t('copied') : t('copy')}
-              title={copied.value ? t('copied') : t('copy')}
-            >
+            <HkIconButton size={28} variant="ghost" aria-label={copied.value ? t('copied') : t('copy')} {...{ title: copied.value ? t('copied') : t('copy') }} onClick={copyText}>
               {copied.value ? (
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="20 6 9 17 4 12"/>
@@ -199,56 +112,17 @@ export default defineComponent({
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                 </svg>
               )}
-              <span class="meta-btn__label">{copied.value ? t("copied") : t("copy")}</span>
-            </button>
+            </HkIconButton>
 
-            <button
-              class="meta-btn"
-              onClick={printText}
-              aria-label={t('print')}
-              title={t('print')}
-            >
+            <HkIconButton size={28} variant="ghost" aria-label={t('print')} {...{ title: t('print') }} onClick={printText}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="6 9 6 2 18 2 18 9"/>
                 <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
                 <rect x="6" y="14" width="12" height="8"/>
               </svg>
-              <span class="meta-btn__label">{t("print")}</span>
-            </button>
+            </HkIconButton>
 
-            <div ref={switcherRef} class="lang-switcher">
-              <button
-                ref={triggerRef}
-                class="lang-switcher__trigger"
-                onClick={() => (showDropdown.value = !showDropdown.value)}
-                aria-expanded={showDropdown.value}
-                aria-haspopup="listbox"
-                aria-label={t('selectLang')}
-              >
-                <span>{activeLang.value.label}</span>
-                <svg class="lang-switcher__arrow" width="10" height="10" viewBox="0 0 12 12" aria-hidden="true">
-                  <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </button>
-              {showDropdown.value ? (
-                <ul class="lang-switcher__dropdown" role="listbox">
-                  {languages.map((lang) => (
-                    <li
-                      key={lang.code}
-                      role="option"
-                      aria-selected={lang.code === activeCode.value}
-                    >
-                      <button
-                        class={`lang-switcher__option${lang.code === activeCode.value ? " lang-switcher__option--active" : ""}`}
-                        onClick={() => selectLang(lang.code)}
-                      >
-                        {lang.label}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
+            <LanguageSwitcher languages={languages} modelValue={activeCode.value} onUpdate:modelValue={selectLang} />
           </div>
         </div>
 
@@ -260,25 +134,11 @@ export default defineComponent({
 
         <div class="license-center print-area">
           <div
-            class={`license-text${activeLang.value.rtl ? " license-text--rtl" : ""}`}
+            class={`license-doc${activeLang.value.rtl ? " license-doc--rtl" : ""}`}
             dir={activeLang.value.rtl ? "rtl" : "ltr"}
             lang={activeLang.value.code}
           >
-            {renderBlocks.value.map((block, bi) => (
-              <div key={bi}>
-                {block.kind === "blank" ? (
-                  <div class="lb-blank" aria-hidden="true">&nbsp;</div>
-                ) : block.kind === "rule" ? (
-                  <div class="lb-rule" aria-hidden="true">{block.lines[0].text}</div>
-                ) : block.kind === "center" ? (
-                  <div class="lb-center" aria-hidden="false">
-                    {block.lines.map((cl, ci) => <div key={ci}>{cl.text}</div>)}
-                  </div>
-                ) : (
-                  <p class="lb-para">{block.text}</p>
-                )}
-              </div>
-            ))}
+            <HkMarkdownRenderer content={licenseText.value} />
           </div>
         </div>
       </div>

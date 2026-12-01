@@ -1,8 +1,8 @@
 // FAQ view (converted from FaqView.vue → TSX + FaqView.scss).
 import { computed, ref } from "vue";
 import { defineComponent } from "vue";
+import { HkMarkdownRenderer } from "@celestia-island/hikari";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
-import { renderMarkdown } from "@/composables/useMarkdown";
 import { useLangStore } from "@/composables/useLangStore";
 
 import en from "../../../FAQ.md?raw";
@@ -44,20 +44,19 @@ export default defineComponent({
   setup() {
     const active = ref(useLangStore().state.code);
     const activeLang = computed(() => langs.find((l) => l.code === active.value)!);
-    const html = computed(() => renderMarkdown(activeLang.value.md));
-
     return () => (
       <>
         <div class="page-topbar">
           <LanguageSwitcher languages={langs} modelValue={active.value} onUpdate:modelValue={(v: string) => (active.value = v)} />
         </div>
         <div
-          class="page-wrapper prose"
+          class="page-wrapper"
           role="article"
           dir={activeLang.value.rtl ? "rtl" : "ltr"}
           lang={activeLang.value.code}
-          innerHTML={html.value}
-        ></div>
+        >
+          <HkMarkdownRenderer content={activeLang.value.md} />
+        </div>
       </>
     )
   },

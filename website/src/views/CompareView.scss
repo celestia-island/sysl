@@ -1,6 +1,6 @@
 // Comparison view styles (moved from CompareView.vue SFC styles; the former
-// scoped :deep(.table-scroll …) selectors became plain descendants — the
-// .table-scroll wrappers are created inside this view's own markdown
+// scoped :deep(.hk-md-table-scroll …) selectors became plain descendants — the
+// .hk-md-table-scroll wrappers are created inside this view's own markdown
 // output, wrapped at the DOM level after each render).
 .compare-topbar {
   max-width: 1080px;
@@ -20,6 +20,8 @@
   flex: 0 1 auto;
   max-width: 1080px;
   min-width: 0;
+  /* keep the width clamp: without it the shrink-to-fit item lets wide
+     tables fit exactly and the upstream scroll wrapper never overflows */
 }
 
 // --- Table scroll wrapper ---
@@ -32,7 +34,7 @@
 // Overflow §3.1), so the wrapper technically stays a two-axis scroll
 // container — inert here (height is auto, never vertically overflows),
 // and exactly why a sticky header top offset could not reach the viewport.
-.table-scroll {
+.hk-md-table-scroll {
   width: max-content;
   max-width: 100%;
   margin-inline: auto;
@@ -42,17 +44,13 @@
   border-radius: var(--radius);
 }
 
-// The wrapper is focusable (tabindex in CompareView.tsx) so keyboard users
-// can pan it with arrow keys. The ring paints OUTSIDE the border box
-// (outline + offset) — keep this element free of clipping: an earlier
-// attempt clipped it to the rounded corners, which swallowed the ring
-// entirely while every computed-style probe still reported it.
-.table-scroll:focus-visible {
-  outline: 2px solid var(--link-color);
-  outline-offset: 2px;
-}
+// Keyboard panning of the table wrappers is an upstream gap today: the
+// hikari scroll container is not focusable, so arrow-key panning has no
+// tab stop (a #30 behavior this hikari-adoption wave dropped — disclosed
+// in the PR body). Do not re-add a tabindex here without checking the
+// hikari overlay-scrollbar contract.
 
-.table-scroll table {
+.hk-md-table-scroll table {
   display: table;
   width: max-content;
   max-width: none;
@@ -65,7 +63,7 @@
 // Note: the header row is intentionally NOT sticky — a sticky top offset
 // cannot reach the viewport through this horizontal scroll container, so
 // with page-scroll riding tables the header simply scrolls with its rows.
-.table-scroll th {
+.hk-md-table-scroll th {
   font-weight: 700;
   padding: var(--sp-2) var(--sp-3);
   background: var(--bg-secondary);
@@ -73,7 +71,7 @@
   white-space: nowrap;
 }
 
-.table-scroll td {
+.hk-md-table-scroll td {
   padding: var(--sp-2) var(--sp-3);
   border-bottom: 1px solid var(--border-color);
   color: var(--text-secondary);
@@ -81,7 +79,7 @@
 
 // Sticky first column (row labels) — logical property, so it pins the
 // label column at the inline-start edge in RTL locales too.
-.table-scroll td:first-child {
+.hk-md-table-scroll td:first-child {
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
@@ -94,7 +92,7 @@
 // Corner cell keeps the sticky first column through the header row, with
 // its corner radius matching the wrapper's inner arc (see the corner-cell
 // rules at the bottom of this file).
-.table-scroll th:first-child {
+.hk-md-table-scroll th:first-child {
   position: sticky;
   inset-inline-start: 0;
   z-index: 3;
@@ -102,13 +100,12 @@
   border-start-start-radius: 4px;
 }
 
-// Zebra rows — local mirror of the prose-table stripe (_markdown.scss,
-// which also reaches these tables through `.prose table` at equal
-// specificity; kept here so this file states the compare table's own
-// zebra contract instead of leaning on load order). Declared after the
+// Zebra rows — the ONLY stripe carrier for these tables now (the view
+// container dropped the .prose class, so the prose-table stripe rule no
+// longer reaches here). Declared after the
 // sticky first column (striped label cells track their row) and before
 // the hover highlight, which therefore always wins.
-.table-scroll tbody tr:nth-child(even) td {
+.hk-md-table-scroll tbody tr:nth-child(even) td {
   background: var(--table-stripe);
 }
 
@@ -116,7 +113,7 @@
 // (--table-stripe) so hovering stays visible on even rows too. It replaces
 // (rather than layers) the underlying background, including the sticky
 // label column's --bg-secondary — same as the pre-#30 two-rule form.
-.table-scroll tbody tr:hover td {
+.hk-md-table-scroll tbody tr:hover td {
   background: var(--bg-tertiary);
 }
 
@@ -125,14 +122,14 @@
 // correctly — but border-radius does not round child backgrounds, so the
 // corner cells would otherwise paint square corners over it. Logical
 // corner properties mirror correctly under dir=rtl.
-.table-scroll th:last-child {
+.hk-md-table-scroll th:last-child {
   border-start-end-radius: 4px;
 }
 
-.table-scroll tbody tr:last-child td:first-child {
+.hk-md-table-scroll tbody tr:last-child td:first-child {
   border-end-start-radius: 4px;
 }
 
-.table-scroll tbody tr:last-child td:last-child {
+.hk-md-table-scroll tbody tr:last-child td:last-child {
   border-end-end-radius: 4px;
 }

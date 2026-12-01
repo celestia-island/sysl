@@ -1,9 +1,10 @@
 // Horizontal wheel panning for the compare page tables.
 //
-// The compare page renders markdown tables inside `.table-scroll` wrappers
-// (see CompareView.scss): the wrapper has no vertical box of its own, so
-// vertical scrolling rides the page scrollbar, and only tables wider than
-// the column scroll horizontally. This composable adds the missing muscle:
+// The compare page renders markdown through the upstream HkMarkdownRenderer,
+// which wraps every table in `.hk-md-table-wrap` and gives that wrapper an
+// inner `.hk-md-table-scroll` layer that actually scrolls. Vertical scrolling
+// rides the page scrollbar; only tables wider than the column scroll
+// horizontally, and this composable adds the plain wheel as a pan input:
 // a plain vertical wheel over an overflowing wrapper pans it sideways —
 // smoothly, RTL-aware. At either horizontal edge the wheel is chained to
 // the page explicitly (preventDefault + scrollBy): Chrome ≥121 latches
@@ -17,9 +18,9 @@
 // and chains; under prefers-reduced-motion the global reset turns `auto`
 // into an instant jump.
 //
-// Listeners are delegated onto one persistent root element (the prose
-// container), so language switches that rebuild the table DOM need no
-// rebinding.
+// Listeners are delegated onto one persistent root element (the view's
+// markdown container — `compare-prose`), so language switches that rebuild
+// the table DOM need no rebinding.
 import { onMounted, onUnmounted } from "vue";
 
 /** Pixels per wheel "line" (deltaMode 1, e.g. Firefox notched wheels). */
@@ -44,7 +45,7 @@ export function useTableWheelPan(root: () => HTMLElement | null): void {
     if (e.ctrlKey || e.defaultPrevented) return; // pinch-zoom / already consumed
     const hit =
       e.target instanceof Element
-        ? e.target.closest<HTMLElement>(".table-scroll")
+        ? e.target.closest<HTMLElement>(".hk-md-table-scroll")
         : null;
     if (!hit) return;
     const { lo, hi } = panRange(hit);
@@ -64,7 +65,12 @@ export function useTableWheelPan(root: () => HTMLElement | null): void {
     // default action would never reach the page, so both the pan and the
     // edge-chained page scroll are driven by hand here.
     e.preventDefault();
-    if (room < 0.5) {
+    // 1.5px, not 0.5px: fractional layout widths leave scrollLeft a
+    // fraction of a pixel from the true edge, and a notch landing inside
+    // that band must count as "at the edge" — otherwise it gets
+    // preventDefaulted with a sub-pixel pan that clamps to zero and the
+    // wheel dead-ends (measured live on the RTL forward edge).
+    if (room < 1.5) {
       // Note: this inherits the global `html { scroll-behavior: smooth }`
       // (see _reset.scss; that reset drops it under prefers-reduced-motion),
       // so edge-chain notches animate rather than jump.
@@ -72,7 +78,7 @@ export function useTableWheelPan(root: () => HTMLElement | null): void {
       return;
     }
     // Pre-clamp the delta to the remaining room: the pan's landing is then
-    // the edge itself, so the next wheel sees room < 0.5 and chains. The
+    // the edge itself, so the next wheel sees room < 1.5 and chains. The
     // clamp is the load-bearing half — landing precision is not intrinsic
     // to native smooth scrolling, only its gradual approach is.
     const delta = Math.abs(step) > room ? Math.sign(step) * room : step;
