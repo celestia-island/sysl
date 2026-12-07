@@ -30,7 +30,9 @@ jobs:
 
       - uses: pnpm/action-setup@v6
         with:
-          version: 12
+          # No root package.json here, so the pin must be exact - the repo comment
+          # warns that a major-only pin lets pnpm drift across the 11.x line.
+          version: 12.16.1
 
       - uses: actions/setup-node@v5
         with:
