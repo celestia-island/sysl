@@ -1,10 +1,17 @@
-# Synthetic Source License (SySL)
+<p align="center"><img src="https://raw.githubusercontent.com/celestia-island/celestia-island.github.io/main/res/logos/sysl.webp" alt="Synthetic Source License" width="180"/></p>
 
-**A novel software license designed for AI-generated code — operating as a binding contract independent of copyright.**
+<h1 align="center">Synthetic Source License</h1>
+
+<div align="center">
+<strong>A novel software license designed for AI-generated code — operating as a binding contract independent of copyright.</strong>
+</div>
+
+<div align="center">
 
 [![License](https://img.shields.io/badge/license-SySL%201.0-blue)](./LICENSE.txt)
+[![GitHub](https://img.shields.io/badge/github-celestia--island%2Fsysl-blue.svg)](https://github.com/celestia-island/sysl)
 
----
+</div>
 
 ## What SySL is
 
@@ -32,7 +39,7 @@ This is not a hypothetical. AI-generated software is here. The legal framework n
 
 SySL is the first step: a license that is honest about what the code is, who made it, and what the rules are.
 
-## Key Features
+## Features
 
 | Feature | Description |
 |---------|-------------|
@@ -47,7 +54,7 @@ SySL is the first step: a license that is honest about what the code is, who mad
 | **AI-Specific Disclaimer** | Explicitly disclaims AI-unique failure modes |
 | **Multi-language** | Available in 11 languages (English legally binding) |
 
-## Quick Start
+## Quick start
 
 To use SySL for your project:
 
@@ -109,10 +116,6 @@ When a human writes code, the code carries implicit warranties: the author under
 
 SySL does not restrict what you can do with AI-generated code. It only requires that you tell people what it is.
 
-## License of SySL Itself
-
-The Synthetic Source License text is copyrighted by langyo. You may freely reproduce and distribute the license text for the purpose of licensing your software. You may not modify the license text and call it "SySL" without the Author's permission, but you may create derivative licenses under your own name.
-
 ## Contributing
 
 Bug reports, corrections, and suggestions for future versions of SySL are welcome. Please open an issue or pull request at <https://github.com/celestia-island/sysl>.
@@ -122,3 +125,7 @@ Bug reports, corrections, and suggestions for future versions of SySL are welcom
 - Author: langyo <sysl.contact@celestia.world>
 - Organization: [Celestia Island](https://github.com/celestia-island)
 - Repository: <https://github.com/celestia-island/sysl>
+
+## License
+
+The Synthetic Source License (SySL 1.0) text is copyrighted by langyo — see [LICENSE.txt](./LICENSE.txt). You may freely reproduce and distribute the license text for the purpose of licensing your software. You may not modify the license text and call it "SySL" without the Author's permission, but you may create derivative licenses under your own name.
